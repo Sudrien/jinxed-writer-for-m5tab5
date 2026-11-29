@@ -30,7 +30,7 @@ ESP-IDF 6.1, from `m5tab5/boxed`:
     idf.py set-target esp32p4
     idf.py build flash monitor
 
-This is a project of its own, like `../boxlog`. Its manifests name
+This is a project of its own. Its manifests name
 feckless-libs' `umode` branch, and the first configure writes
 `dependencies.lock`. The ELF's build writes `elf/dependencies.lock`.
 After the first build, the feckless-libs commits in the two locks should
@@ -63,7 +63,8 @@ the ELF's sources share, are `../test/run.sh`.
   board waits there. The text is on the card as the last append left
   it.
 - **Every keystroke's file writes are host calls.** They cost about 5 %
-  more than the writer's (boxlog, 0009 and 0010).
+  more than the writer's (measured by boxlog, u-jinxed-0009 and 0010,
+  since removed: UMODE.md).
 
 ## The log
 

@@ -1,7 +1,7 @@
 # jinxed_box: the table Jinxed's .bin loads a boxed editor with,
 # feckless_box_calls' with writes held to /sd/jinxed by feckless's write
 # filter (u-jinxed-0003, 0004, 0012, UMODE.md). The writer's firmware does
-# not require it; boxlog's .bin does.
+# not require it; boxed's .bin does.
 #
 # SPDX-License-Identifier: MIT
 

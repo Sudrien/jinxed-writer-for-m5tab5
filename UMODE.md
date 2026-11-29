@@ -1652,3 +1652,24 @@ keyboard would show it.
 board. What to look for: a press after the alarm's time, with AF left
 set, logs the line above and shows the editor. A real alarm wake still
 logs `dark wake: scheduled: ...`.
+
+## u-jinxed-0031 -- boxlog goes
+
+`m5tab5/boxlog/` is removed. It was a measurement, not the writer
+(u-jinxed-0005 to 0011 and 0014). It ran the log and the markdown
+styling natively and in a box and compared the results, then timed the
+appends and the editor's passes. Its board runs are recorded above
+(0009 to 0011). `boxed/` has run the editor itself in a box since 0018,
+so boxlog's questions have their answer in the real thing. Neither the
+writer's firmware nor `boxed/` builds or includes anything from it.
+
+Where `boxed/` describes itself as built "as boxlog's", those comments
+stay: they say where the layout came from. Two references that read as
+though boxlog were still there are changed: `boxed/README.md`'s
+"like `../boxlog`", and `components/jinxed_box/CMakeLists.txt`, which
+said boxlog's .bin requires jinxed_box (boxed's does). To run it again,
+it's at c8e3128.
+
+*Checked:* `git grep boxlog` outside this file and CLAUDE.md's number
+list finds only those history comments. *Not checked:* an ESP-IDF build
+(nothing that builds changed).
