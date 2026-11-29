@@ -5,6 +5,7 @@
  */
 #include "power.h"
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -34,6 +35,7 @@ static const char *TAG = "power";
 #define NVS_SENT_SEQ    "sentseq"
 #define NVS_INTERVAL    "wakeint"   /* seconds, backed off on failure */
 #define NVS_WAKE_LINE   "wline"     /* the last dark wake's result */
+#define NVS_WAKE_AT     "wakeat"    /* u-jinxed-0030: RTC epoch the alarm was set for, 0 none */
 
 #define PWROFF_BIT      (1u << 4)   /* expander 0x44 P4, PWROFF_PULSE */
 #define PULSE_TRIES     (3)
@@ -182,9 +184,49 @@ static bool mail_ready(void)
 
 /* ---- the calls ---------------------------------------------------------- */
 
+/* u-jinxed-0030: the alarm with the time it was set for, kept so a boot
+ * can tell the alarm's own wake from a press after AF went stale. */
+static bool alarm_arm(uint32_t secs)
+{
+    int64_t now = 0;
+    const bool now_ok = rtc8130_read(&now);
+    if (!rtc8130_alarm_arm(secs)) return false;
+    nvsh_set_u32(NVS_NS, NVS_WAKE_AT, now_ok && now > 0 ? (uint32_t)(now + secs) : 0);
+    return true;
+}
+
+static void alarm_off(void)
+{
+    rtc8130_alarm_off();
+    nvsh_set_u32(NVS_NS, NVS_WAKE_AT, 0);
+}
+
 bool power_woke(void)
 {
     return rtc8130_alarm_take();
+}
+
+/* The alarm matches at the minute after now + secs (rtc8130_alarm_arm
+ * rounds up), and a boot takes a second or two: a wake of its own is
+ * from a little before the target to a minute and a half after it. */
+#define WAKE_EARLY_S    (60)
+#define WAKE_LATE_S     (150)
+
+bool power_wake_due(void)
+{
+    uint32_t at = 0;
+    nvsh_get_u32(NVS_NS, NVS_WAKE_AT, &at);
+    nvsh_set_u32(NVS_NS, NVS_WAKE_AT, 0);
+    int64_t now = 0;
+    if (!at || !rtc8130_read(&now)) {
+        ESP_LOGI(TAG, "AF set; no time to check it against, taken as the alarm's wake");
+        return true;
+    }
+    const int64_t d = now - (int64_t)at;
+    if (d >= -WAKE_EARLY_S && d <= WAKE_LATE_S) return true;
+    ESP_LOGW(TAG, "AF set, but the alarm was for %" PRId64 " s %s: a press, not the alarm; a normal boot",
+             d < 0 ? -d : d, d < 0 ? "from now" : "ago");
+    return false;
 }
 
 void power_off_idle(const char *name, uint32_t seq)
@@ -192,11 +234,11 @@ void power_off_idle(const char *name, uint32_t seq)
     if (name && name[0]) nvsh_set_str(NVS_NS, NVS_WAKE_NAME, name);
     const bool arm = name && unsent(name, seq) && mail_ready();
     /* A boot is a send point (spec 3): the interval runs from here. */
-    if (arm && rtc8130_alarm_arm(interval())) {
+    if (arm && alarm_arm(interval())) {
         ESP_LOGI(TAG, "%s unsent through seq %lu; waking in %lu s", name,
                  (unsigned long)seq, (unsigned long)interval());
     } else {
-        rtc8130_alarm_off();
+        alarm_off();
     }
     pulse_off();
 }
@@ -230,7 +272,7 @@ static void not_off(void)
 
 static void off_quiet(void)
 {
-    rtc8130_alarm_off();
+    alarm_off();
     pulse_off();
     not_off();
 }
@@ -240,7 +282,7 @@ static void off_backoff(void)
     uint32_t next = interval() * 2;
     if (next > POWER_BACKOFF_MAX_S) next = POWER_BACKOFF_MAX_S;
     set_interval(next);
-    if (!rtc8130_alarm_arm(next)) rtc8130_alarm_off();
+    if (!alarm_arm(next)) alarm_off();
     pulse_off();
     not_off();
 }

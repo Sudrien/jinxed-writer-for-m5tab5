@@ -72,10 +72,13 @@ void app_main(void)
     /* 0051: AF read, cleared and AIE off before anything else (spec 2,
      * rule 5). Set, this boot is a scheduled send: dark, no display,
      * touch or keyboard (spec 3). */
-    const bool dark = power_woke();
+    const bool af = power_woke();
     clock_from_rtc();
     /* NVS: the email account (feckless_mail), later the Wi-Fi list. */
     ESP_ERROR_CHECK(nvsh_init());
+    /* u-jinxed-0030: and AF is this boot's, not one left from a wake
+     * that did not happen -- else a press of the button is a dark wake. */
+    const bool dark = af && power_wake_due();
     if (dark) {
         /* The card and the send task, as below, and nothing that lights
          * or listens. The port is never started: the card is SDMMC. */

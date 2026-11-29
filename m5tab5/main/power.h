@@ -51,6 +51,13 @@ int         power_idle_seconds(int kind);
  * rule 5). Once, straight after rtc8130_init(). */
 bool power_woke(void);
 
+/* u-jinxed-0030: AF was set; was it this boot's alarm? After nvsh_init().
+ * AF stays set when the alarm comes due and the board does not wake (it
+ * was on, or the wake did not happen); the next press of the button then
+ * found it and made a dark wake of it. True if the RTC is within a minute
+ * or two of the time the alarm was armed for, or if that is not known. */
+bool power_wake_due(void);
+
 /* After a send of `name` through `seq` succeeded. */
 void power_note_sent(const char *name, uint32_t seq);
 

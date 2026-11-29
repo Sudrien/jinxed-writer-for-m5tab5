@@ -1615,3 +1615,40 @@ To measure again, set one back to `y` and run `rm sdkconfig`.
 
 *Checked:* the two option names against 0018's and 0022's lines. *Not
 checked:* a build.
+
+## u-jinxed-0030 -- Power: a press after a missed alarm is a normal boot
+
+*On a board* (b2dc5aa): with no USB keyboard, the screen never came on.
+The log started with
+
+    tab5_rtc: alarm was due: a scheduled wake (FLAG 0xAD)
+
+then a dark wake: Wi-Fi, NTP, `mailsend: sent to ...`, `power: dark
+wake: scheduled: sent ...` and `power off (try 1)`. The only check was
+AF. AF stays set when the alarm comes due and doesn't wake the board,
+because the board was already on or the wake didn't happen. The next
+power-on of any kind then found AF set and booted dark, whoever pressed
+the button.
+
+Now `power_off_idle()` and the backoff keep in NVS (`jinxed`, `wakeat`)
+the RTC time the alarm was armed for, and clear it when the alarm is
+turned off. At boot, AF is read and cleared first, as before. After
+`nvsh_init()`, `power_wake_due()` compares the RTC with that time. The
+alarm matches at the minute after the target, and a boot takes a second
+or two, so a wake of its own lands between 60 s before the target and
+150 s after it. Outside that window it is a press. The log says
+
+    power: AF set, but the alarm was for N s ago: a press, not the alarm; a normal boot
+
+and the editor comes up. With no time kept (a board that last armed
+before this patch) or no RTC reading, AF decides, as before. The kept
+time is cleared on every boot that reads it.
+
+Not changed: why the alarm didn't wake the board. That's the
+PMS150/RTC interrupt, and a log of a real alarm wake on battery with no
+keyboard would show it.
+
+*Checked:* nothing compiled here. *Not checked:* an ESP-IDF build; a
+board. What to look for: a press after the alarm's time, with AF left
+set, logs the line above and shows the editor. A real alarm wake still
+logs `dark wake: scheduled: ...`.

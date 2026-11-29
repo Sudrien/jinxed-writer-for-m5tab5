@@ -307,3 +307,4 @@ worked. A tag move keeps that line.
 - u-jinxed-0027 boxed: the shim on the host; the spell view's room; what a board should try
 - u-jinxed-0028 boxed: no stpcpy flag (needs u-feckless-0058)
 - u-jinxed-0029 boxed: the measurements off (after the board run)
+- u-jinxed-0030 Power: a press after a missed alarm is a normal boot, not a dark wake (main's code)
