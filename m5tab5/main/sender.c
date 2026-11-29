@@ -47,7 +47,10 @@ static const char *TAG = "sender";
 #define SEND_PRIO       (2)
 #define POLL_MS         (250)
 
-/* The saved networks' namespace: Avoidant's (and Defeatist's). */
+/* u-jinxed-0032: the saved networks live in feckless's shared, app-neutral
+ * store now (feckless-libs' u-feckless-0090), reached by passing NULL. This
+ * is only the OLD namespace the fleet used ("defeatist"), moved into the
+ * shared store once on first boot so nothing typed before is lost. */
 #define NET_NS          "defeatist"
 
 /* The dictionary download (spec 5), through feckless_fetch (feckless
@@ -377,7 +380,8 @@ esp_err_t sender_init(void)
         .exp2                  = tab5io_exp2(),
         .usb_register_class    = usbhost_register_class,
         .usb_set_config_select = usbhost_set_config_select,
-        .nvs_ns                = NET_NS,
+        .nvs_ns                = NULL,        /* u-jinxed-0032: the shared, app-neutral store */
+        .migrate_from_ns       = NET_NS,     /* the old "defeatist" list, moved once */
     };
     esp_err_t err = feckless_net_start(&net);
     if (err != ESP_OK) ESP_LOGW(TAG, "network start: %s", esp_err_to_name(err));

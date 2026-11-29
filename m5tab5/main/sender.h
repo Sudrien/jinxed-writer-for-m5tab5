@@ -11,9 +11,10 @@
  *
  * Wi-Fi is up only for a send: the radio's policy hook says "on" while a
  * send wants it and "off" otherwise, and feckless_network_handler's worker
- * powers the C6 and joins the saved networks -- Avoidant's, in NVS under
- * "defeatist", so networks saved there work here (spec 6: credentials
- * kept the way the saved networks are). A USB Ethernet adapter with an
+ * powers the C6 and joins the saved networks -- the fleet's shared,
+ * app-neutral store (feckless-libs' u-feckless-0090), so a network saved in
+ * any firmware on the board works here (spec 6: credentials kept the way the
+ * saved networks are). A USB Ethernet adapter with an
  * address counts as a network too.
  *
  * The whole attempt -- radio, join, send -- is capped at

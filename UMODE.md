@@ -1673,3 +1673,16 @@ it's at c8e3128.
 *Checked:* `git grep boxlog` outside this file and CLAUDE.md's number
 list finds only those history comments. *Not checked:* an ESP-IDF build
 (nothing that builds changed).
+
+## u-jinxed-0032 -- the saved networks move to the app-neutral store
+
+Jinxed shared the fleet's saved-network list by naming the "defeatist"
+namespace (`NET_NS`) to `feckless_net_start`. That list is not keyed to any
+app now (feckless-libs' u-feckless-0090): `sender.c` passes `nvs_ns = NULL`
+for feckless's shared `WIFISTORE_NS`, and `migrate_from_ns = NET_NS` so the
+old "defeatist" list is copied into the shared store once, on first boot,
+with nothing lost. `NET_NS` is kept only as that one-time source.
+
+*Checked:* the struct passes NULL + the old namespace; feckless does the
+move (its host test, 10088 checks, covers the store). *Not checked:* an
+ESP-IDF build; the migration on a board.
