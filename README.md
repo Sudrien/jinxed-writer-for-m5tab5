@@ -76,6 +76,10 @@ whenever there is a network). The spec describes each.
 
 ## Building
 
+A `v*` tag builds and releases the standalone image (flash it at 0x0, or
+from the flasher page) and the app-only image
+(`.github/workflows/m5tab5.yml`).
+
 From `m5tab5/`: `idf.py build flash`. After a change to
 `sdkconfig.defaults`, `rm sdkconfig` first. Host tests for the log, the
 spelling check, the editor's redraw and the box's shim: `./test/run.sh`

@@ -278,6 +278,7 @@ worked. A tag move keeps that line.
 - 0055 Sleep: the key that wakes a dark screen is typed, not swallowed
 - 0056 Docs: the README and spec checked against the code after 0049-0055
 - 0057 Box: boxed/ is the build -- the editor in a box, its ELF embedded in the .bin; feckless-libs v0.11.0
+- 0058 CI: a tag builds and releases the standalone and app .bins (not the editor's ELF, which only Jinxed's .bin can run)
 
 ## u-jinxed numbers used
 
