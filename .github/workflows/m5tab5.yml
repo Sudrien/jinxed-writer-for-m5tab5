@@ -4,14 +4,11 @@ name: Build the M5Stack Tab5 firmware
 # 0058: spurious-dictionary-reader's m5tab5.yml with the names changed: a
 # tag builds and releases; a manual run builds any ref and releases only
 # when asked. The firmware is in m5tab5/, so every IDF step runs from
-# there. Each release carries the standalone image, the app-only image and
-# their SHA-256s.
+# there. Each release carries the standalone image, the app-only image,
+# the writer's ELF and their SHA-256s.
 #
-# Not the editor's ELF. The .bins embed it and run it in a box, but it
-# calls Jinxed's own .bin for the keyboard, the sender, power and settings
-# (components/jinxed_box/jinxed_calls.txt), so no launcher can run it on
-# its own: published, the flasher would offer Avoidant an .elf Avoidant
-# refuses. It is in the run's artifact, for reading a fault's address.
+# 0059: the ELF is the whole writer, for any launcher with a box (Avoidant
+# sends it to the card from the flasher); the .bins embed the same one.
 
 on:
   push:
@@ -99,12 +96,13 @@ jobs:
           idf.py merge-bin
           mv build/merged-binary.bin "build/jinxed_${NAME}_writer_for_m5tab5_standalone.bin"
           mv build/jinxed_writer.bin "build/jinxed_${NAME}_writer_for_m5tab5.bin"
-          # The editor's ELF, which the .bins embed: for the artifact only
-          # (the top of this file says why).
-          cp build/elf/jinxed_editor.app.elf "build/jinxed_${NAME}_editor.app.elf"
+          # 0059: the writer alone, for a launcher (Avoidant) to run with no
+          # install. The .bins already contain this ELF.
+          cp build/jinxed_writer.app.elf "build/jinxed_${NAME}_writer_for_m5tab5.elf"
           # the checksums, published with the binaries
           (cd build && sha256sum "jinxed_${NAME}_writer_for_m5tab5_standalone.bin" \
                                  "jinxed_${NAME}_writer_for_m5tab5.bin" \
+                                 "jinxed_${NAME}_writer_for_m5tab5.elf" \
                                  > "jinxed_${NAME}_writer_for_m5tab5.sha256")
           cat "build/jinxed_${NAME}_writer_for_m5tab5.sha256"
 
@@ -122,6 +120,7 @@ jobs:
           subject-path: |
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5_standalone.bin
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.bin
+            m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.elf
 
       - name: Archive build output artifacts
         uses: actions/upload-artifact@v4
@@ -130,18 +129,16 @@ jobs:
           path: |
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5_standalone.bin
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.bin
+            m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.elf
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.sha256
-            m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_editor.app.elf
 
       # The lock the component manager resolved, to be read and
       # committed until one is.
-      - name: Archive the dependency locks
+      - name: Archive the dependency lock
         uses: actions/upload-artifact@v4
         with:
           name: dependencies.lock-${{ steps.ver.outputs.name }}
-          path: |
-            m5tab5/dependencies.lock
-            m5tab5/elf/dependencies.lock
+          path: m5tab5/dependencies.lock
           if-no-files-found: ignore
 
       # Pushing a tag releases; a manual run only with the box ticked,
@@ -162,4 +159,5 @@ jobs:
           files: |
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5_standalone.bin
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.bin
+            m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.elf
             m5tab5/build/jinxed_${{ steps.ver.outputs.name }}_writer_for_m5tab5.sha256

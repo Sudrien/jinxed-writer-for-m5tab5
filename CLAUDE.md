@@ -93,16 +93,17 @@ session. A patch that touches a manifest says so in its commit message.
 Pin what is named: the feckless components by tag, nothing as `"*"` or
 `^`.
 
-**The editor runs in a feckless box (0057).** `m5tab5/` builds the
-editor's ELF (`elf/`, an ExternalProject of main's .bin build, from the
-same `main/` with `JINXED_BOXED_ELF` set) and the .bin that embeds and
-boxes it. Which file goes where is in `main/CMakeLists.txt`: a source
-added to `main/` is added to the ELF's list, the .bin's, or both. What
-only one side links is in that side's own manifest -- `jinxed_bindeps/`
-for the .bin, `elf/jinxed_elfdeps/` for the ELF -- because both builds read
-`main/idf_component.yml`. A call from the box to the host is an own call
-(`components/jinxed_box/jinxed_calls.txt`, `shim.c`), not a link: the ELF's
-two checks fail the build on any import nothing answers.
+**The writer is a boxed app (0059).** `m5tab5/` builds the writer's ELF
+(`elf/`, an ExternalProject of main's .bin build, from the same `main/`
+with `JINXED_ELF` set) and the .bin whose `main/standalone.c` is the whole
+of a launcher. Every source in `main/` but standalone.c is the ELF's; a
+call from it is an import, and the ELF's two checks fail the build on any
+the box does not answer (feckless_box_libc's `boxcalls_names.txt`, and the
+ABI's sections). So the writer touches the board only through calls a box
+answers: no raw USB, no I2C to the expanders, no `nvsh_init()` or
+`storage_init()` (the launcher's), no Mbed TLS. What feckless lacks is
+added to feckless's box, not worked around here. One manifest
+(`main/idf_component.yml`) serves both builds, and one lock.
 
 **Any change to `sdkconfig.defaults` needs `rm sdkconfig` before the next
 build**, because the defaults only fill in keys an existing sdkconfig
@@ -279,6 +280,7 @@ worked. A tag move keeps that line.
 - 0056 Docs: the README and spec checked against the code after 0049-0055
 - 0057 Box: boxed/ is the build -- the editor in a box, its ELF embedded in the .bin; feckless-libs v0.11.0
 - 0058 CI: a tag builds and releases the standalone and app .bins (not the editor's ELF, which only Jinxed's .bin can run)
+- 0059 Box: the whole writer is one boxed ELF any launcher runs; standalone.c the launcher; keyboard, mail, alarm from feckless's box (v0.12.0)
 
 ## u-jinxed numbers used
 

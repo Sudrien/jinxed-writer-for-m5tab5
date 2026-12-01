@@ -2,9 +2,9 @@
 
 A writerdeck for the M5Stack Tab5: a USB keyboard, a dim screen, every
 word kept on the SD card, and nothing else. Standalone ESP-IDF 6.1
-firmware on the feckless-libs-for-m5tab5 components, with the editor --
-everything that holds the text or parses the card -- in a feckless box of
-its own (`UMODE.md`).
+firmware on the feckless-libs-for-m5tab5 components. The writer is a
+boxed app: one ELF in a feckless box, run by this firmware's own small
+launcher, or by any launcher with a box -- Avoidant's (`UMODE.md`).
 
 Not ready for human consumption yet. `writerdeck_spec.md` is the design;
 `CLAUDE.md` is how patches are made.
@@ -77,28 +77,31 @@ whenever there is a network). The spec describes each.
 ## Building
 
 A `v*` tag builds and releases the standalone image (flash it at 0x0, or
-from the flasher page) and the app-only image
-(`.github/workflows/m5tab5.yml`).
+from the flasher page), the app-only image and the writer's ELF for
+another launcher (`.github/workflows/m5tab5.yml`).
 
 From `m5tab5/`: `idf.py build flash`. After a change to
 `sdkconfig.defaults`, `rm sdkconfig` first. Host tests for the log, the
 spelling check, the editor's redraw and the box's shim: `./test/run.sh`
 (the last two with `FECKLESS=<feckless-libs checkout>`).
 
-One build makes two things: the editor's ELF (`m5tab5/elf/`, from the
-writer's `main/` less the board), and the .bin that brings the board up
-and runs that ELF in a box on core 1 (`main/main.c`). The .bin embeds the
-ELF; flashing the .bin is all there is. The ELF calls Jinxed's own .bin
-for the keyboard, the sender, power and settings
-(`components/jinxed_box/jinxed_calls.txt`), so it runs only from Jinxed's
-.bin, not from another launcher.
+One build makes two things: the writer's ELF (`m5tab5/elf/`, from
+`main/`), and the .bin whose `main/standalone.c` is the whole of a
+launcher -- NVS, the card, the USB port, the network stack -- and runs that
+ELF in a box on core 1. The .bin embeds the ELF; flashing the .bin is all
+there is. The same ELF is `build/jinxed_writer.app.elf`, for Avoidant or
+any other launcher with a box: it needs feckless-libs v0.12.0's box (the
+keyboard, mail and the wake alarm) and, to send mail, a launcher that
+links `feckless_mail`. Under another launcher a scheduled send's wake
+boots that launcher, not the writer.
 
-What the box changes, against the writer before it: the settings page
-reopens at its top after Send notes; an editor that stops (a fault, or
-`app_main` returning) leaves a line on the screen and the reason in the
-serial log, and the board waits there, the text on the card as the last
+What the box changes, against the writer before it: an editor that stops
+(a fault) is restarted by the launcher, the text on the card as the last
 append left it; every keystroke's file writes are host calls, about 5 %
-dearer than before (UMODE.md, u-jinxed-0009 and 0010).
+dearer than before (UMODE.md, u-jinxed-0009 and 0010); the mail account
+is kept in the writer's own NVS namespace, `jinxed`, moved there once from
+feckless_mail's shared one; and power off is the launcher's, asked for as
+the writer ends.
 
 ## Credit
 

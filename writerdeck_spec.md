@@ -9,7 +9,7 @@ Priorities, in order: **never lose a word**, **instant to a cursor**, **discreet
 ## 1. Hard constraints
 
 - ESP-IDF 6.1. `sdkconfig.defaults` must contain `CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y` and `CONFIG_ESP32P4_REV_MIN_100=y`. Delete `sdkconfig` after changing them.
-- Standalone firmware, linking components from `Sudrien/feckless-libs-for-m5tab5` directly. Do not depend on the ELF-launcher ABI. Name each component at the same tag in `main/idf_component.yml`:
+- Standalone firmware, linking components from `Sudrien/feckless-libs-for-m5tab5` directly, with no launcher required. (Since 0059 the writer itself is a boxed ELF, which the firmware's own .bin runs; another launcher with a box can too.) Name each component at the same tag in `main/idf_component.yml`:
   - `feckless_drivers`: USB HID host, RX8130 RTC, battery, touch, `tab5io`
   - `feckless_graphics_handler`: panel, backlight, gfx (text scaling works)
   - `feckless_storage_handler`: SD arbiter (lease the volume per operation; never hold it open)

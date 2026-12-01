@@ -1,54 +1,102 @@
+## IDF Component Manager Manifest File
+#
+# 0059: one manifest for both builds of main -- the .bin (standalone.c, a
+# launcher) and the writer's ELF (../elf), which reads this file too and
+# shares the .bin's dependencies.lock. Every feckless component at one tag
+# (feckless_abi fails the build otherwise): v0.12.0, the first with the
+# keyboard, mailsend() and the wake alarm in a box (feckless 9019-9022).
+# A manifest change: the lock resolves afresh on the next build.
 dependencies:
   idf:
     version: ">=6.1"
-
-  # 0057: every feckless component at feckless-libs v0.11.0, one tag for
-  # all (feckless_abi fails the build otherwise). Built twice, as the .bin
-  # and as the editor's ELF (u-jinxed-0018): dependencies.lock records the
-  # .bin's resolution, elf/dependencies.lock the ELF's.
-  #
-  # What both builds of main need: the drivers, graphics, storage, NVS
-  # and the chooser, which are the ELF's headers and the .bin's board;
-  # feckless_abi, which the ELF builds with and feckless_box_calls
-  # requires; fatfs and the two USB class drivers, because those
-  # components require them by name.
-  #
-  # Not here: what only one build links. The component manager makes every
-  # dependency here a requirement of main, in both builds (u-jinxed-0007).
-  # The ELF's are in elf/jinxed_elfdeps, the .bin's in jinxed_bindeps.
+  # both: the ELF builds with it; feckless_box_calls requires it
   feckless_abi:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # the board: the ELF's headers, the .bin's drivers (kbd.h among them, 9019)
   feckless_drivers:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_drivers
-    version: "v0.11.0"
+    version: "v0.12.0"
   feckless_graphics_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_graphics_handler
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # required by name by feckless_drivers
   usb_host_uac:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_uac
-    version: "v0.11.0"
+    version: "v0.12.0"
   feckless_storage_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_storage_handler
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # required by name by feckless_storage_handler
   usb_host_msc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_msc
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # feckless's FatFs, which feckless_abi_storage holds both sides to
   fatfs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/fatfs
-    version: "v0.11.0"
+    version: "v0.12.0"
   feckless_nvs_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_nvs_handler
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # compiled into the ELF's main (main/CMakeLists.txt)
   feckless_chooser:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_chooser
-    version: "v0.11.0"
+    version: "v0.12.0"
+  # linked into the ELF (ELF_COMPONENTS)
+  feckless_keyboard:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_keyboard
+    version: "v0.12.0"
+  # linked into the ELF; mailsend() is the launcher's there (9021)
+  feckless_mail:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_mail
+    version: "v0.12.0"
+  feckless_libversions:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_libversions
+    version: "v0.12.0"
+  # the .bin's stack; the ELF's headers
+  feckless_network_handler:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_network_handler
+    version: "v0.12.0"
+  # the .bin's: the box
+  feckless_umode:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_umode
+    version: "v0.12.0"
+  # the .bin's: what the box answers
+  feckless_box_calls:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_box_calls
+    version: "v0.12.0"
+  # the ELF's libc; empty in the .bin's build (u-feckless-0063)
+  feckless_box_libc:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_box_libc
+    version: "v0.12.0"
+  # the ELF's sections
+  feckless_abi_storage:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_abi_storage
+    version: "v0.12.0"
+  feckless_abi_nvs:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_abi_nvs
+    version: "v0.12.0"
+  feckless_abi_network:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_abi_network
+    version: "v0.12.0"
+  # Wi-Fi through the C6 for sends. Below 3.1.0, as before (0016).
+  espressif/esp_hosted: ">=3.0.7,<3.1.0"

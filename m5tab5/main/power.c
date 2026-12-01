@@ -37,8 +37,6 @@ static const char *TAG = "power";
 #define NVS_WAKE_LINE   "wline"     /* the last dark wake's result */
 #define NVS_WAKE_AT     "wakeat"    /* u-jinxed-0030: RTC epoch the alarm was set for, 0 none */
 
-#define PWROFF_BIT      (1u << 4)   /* expander 0x44 P4, PWROFF_PULSE */
-#define PULSE_TRIES     (3)
 
 /* A dark wake's own cap, over the send's MAILSEND_TIMEOUT_MS: the card,
  * the boot's NTP job ahead of us, then the send. Past it, off anyway. */
@@ -49,42 +47,28 @@ static const char *TAG = "power";
 
 /* ---- the off switch ----------------------------------------------------- */
 
-/* Read-modify-write one bit of a 0x44 register, as usbhost.c does. */
-static esp_err_t exp2_bit(uint8_t reg, bool set)
-{
-    i2c_master_dev_handle_t d = tab5io_exp2();
-    if (!d) return ESP_ERR_INVALID_STATE;
-    uint8_t val = 0;
-    esp_err_t err = i2c_master_transmit_receive(d, &reg, 1, &val, 1, 100);
-    if (err != ESP_OK) return err;
-    val = set ? (uint8_t)(val | PWROFF_BIT) : (uint8_t)(val & (uint8_t)~PWROFF_BIT);
-    const uint8_t b[2] = { reg, val };
-    return i2c_master_transmit(d, b, sizeof b, 100);
-}
-
-/* Spec 2, rule 6: output and out of high-Z, then the pulse; again if the
- * board is still running a second later. The alarm is already set as it
- * should be. */
+/*
+ * 0059: the writer is a boxed app, and the pulse to the power controller
+ * is I2C to the expander at 0x44, which a box does not give an app. So the
+ * writer ends saying it wants the power off (feckless_box_end_wish(),
+ * feckless-libs' u-feckless-0087), and the launcher gives the pulse --
+ * this firmware's own standalone.c does, as Avoidant's 0059 does. Spec 2,
+ * rule 6's order holds: the alarm is set as it should be before this.
+ * A board on external power stays on and the launcher's deep sleep takes
+ * it dark; not_off() below is then never reached, since the app has
+ * ended.
+ */
 static bool s_dark;     /* u-jinxed-0015: this boot is a dark wake: the panel was never lit */
+
+void feckless_box_end_wish(uint32_t wish);  /* the box section's (feckless_abi sections/box.txt) */
+#define BOX_WISH_POWER_OFF  (1)             /* feckless_box_calls.h's FECKLESS_BOX_WISH_POWER_OFF */
 
 static void pulse_off(void)
 {
     if (!s_dark) lcd_backlight_set(0);  /* u-jinxed-0015: a dark wake has no LEDC to set */
-    for (int i = 0; i < PULSE_TRIES; i++) {
-        ESP_LOGW(TAG, "power off (try %d)", i + 1);
-        exp2_bit(PI4IOE_REG_IO_DIR, true);
-        exp2_bit(PI4IOE_REG_OUT_HIGH_Z, false);
-        /* 0054: Defeatist's power_off_now(), M5Unified's toggle: ten
-         * writes 50 ms apart, low first. On battery the PMS150 cuts the
-         * rail somewhere in here and this never returns. */
-        for (int t = 0; t < 10; t++) {
-            exp2_bit(PI4IOE_REG_OUT_SET, t & 1);
-            vTaskDelay(pdMS_TO_TICKS(50));
-        }
-        exp2_bit(PI4IOE_REG_OUT_SET, false);
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-    ESP_LOGE(TAG, "still running after %d power-off tries", PULSE_TRIES);
+    ESP_LOGW(TAG, "power off: the writer ends, asking the launcher for it");
+    feckless_box_end_wish(BOX_WISH_POWER_OFF);
+    esp_restart();                      /* the box ends the app here */
 }
 
 /* ---- the idle steps (0054) ------------------------------------------- */
@@ -177,7 +161,7 @@ static mailcfg_t s_cfg;
 
 static bool mail_ready(void)
 {
-    const bool ok = mailcfg_load(NULL, &s_cfg);
+    const bool ok = mailcfg_load(MAIL_NS, &s_cfg);
     mailcfg_wipe(&s_cfg);
     return ok;
 }

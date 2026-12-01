@@ -30,9 +30,14 @@
 
 #include "esp_err.h"
 
-/* The network's start, with the saved networks and Avoidant's namespace,
- * and the task. After nvsh_init(), usbhost_init() and storage_init(),
- * before usbhost_start(). Nothing is powered until a send asks. */
+/* 0059: the mail account's NVS namespace: the writer's own, the one a
+ * launcher gives a boxed app (standalone.c moved it from feckless_mail's
+ * shared one, once). */
+#define MAIL_NS         "jinxed"
+
+/* The writer's network hooks, and the task. The network itself -- the
+ * stack, the saved networks -- is the launcher's (0059). Nothing is
+ * powered until a send asks. */
 esp_err_t sender_init(void);
 
 /* Start a test send. False if one is already running. */

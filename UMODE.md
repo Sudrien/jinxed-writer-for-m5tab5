@@ -1748,3 +1748,62 @@ from `sdkconfig.defaults`, and feckless-libs v0.11.0's headers: clean
 17 checks among them. *Not checked:* `idf.py build` -- the Espressif
 component registry, which the manifests need, is not reachable from the
 session -- so not the link, the ELF's two checks, or the embed; a board.
+
+## 0059 -- the whole writer in a box, for any launcher
+
+0057 boxed the editor alone. The keyboard, the sender, power and settings
+stayed on the host, reached by Jinxed's own calls (`jinxed_calls.txt`), so
+the ELF ran only from Jinxed's .bin. Now the writer is one ELF that any
+launcher with a box runs, Defeatist's shape (its u-defeatist-0028), and
+the .bin's `standalone.c` is the whole of a launcher.
+
+Compiled against the box's answered names, the whole writer lacked 49.
+Each now comes from feckless's box, not from here (feckless-libs 9019 to
+9022, in v0.12.0):
+
+- **The keyboard** (18 `usb_host_*` names): `kbd.c`, `hidrpt.c` and
+  `kbdq.h` moved into `feckless_drivers` as they were, with their tests
+  (9019), and the box answers `kbd_init`, `kbd_get`, `kbd_present`,
+  `kbd_apple` and `kbd_ascii` (9020). `kbd.h` is feckless's; the editor's
+  calls are unchanged.
+- **Mail** (14 `mbedtls_ssl_*` names): in a box's ELF `mailsend()` is one
+  request the launcher sends with its own (9021). The account passes
+  through the writer's memory now, which 0057 kept out of the box; a
+  launcher-run app has to hold its own, as Defeatist holds its Wi-Fi
+  passwords. It is kept in the writer's namespace, `jinxed`, which is the
+  one a launcher gives an app (Avoidant names it by the ELF's file name);
+  `standalone.c` copies it there from feckless_mail's shared namespace
+  once.
+- **The wake alarm** (3 names) and `strlcat` (9022).
+- **The board's setup** (`nvsh_init`, `storage_init`, `storage_io_init`,
+  `feckless_net_start`, `usbhost_set_power` and the like): the launcher's.
+  `main.c` no longer does them; `sender.c` sets its hooks and leaves the
+  stack to the launcher.
+- **Power off**: the pulse is I2C to the expander at 0x44, which a box
+  does not give an app. `power.c`'s `pulse_off()` ends the writer asking
+  for it (`feckless_box_end_wish`), and the launcher gives it --
+  `standalone.c` here, Avoidant with its 0059.
+
+Gone: `components/jinxed_box` (the table and the own calls), `main/shim.c`,
+`main/kbd.c` and its parts, `jinxed_bindeps/` and `elf/jinxed_elfdeps/`
+(one manifest serves both builds, and the ELF's build uses the .bin's
+lock, as Defeatist's does). The ELF is `build/jinxed_writer.app.elf`; its
+name up to the first `_` is the NVS namespace Avoidant gives it. A
+release publishes it now (`.github/workflows/m5tab5.yml`), so the flasher
+offers it to Avoidant.
+
+What a launcher does differently from the writer's own: under Avoidant, a
+scheduled send's alarm boots Avoidant, which does not run the writer by
+itself, so the send waits for the next time the writer is opened; and
+mail needs a launcher that links `feckless_mail` (Avoidant's manifest does
+not yet).
+
+*Checked:* every source of the ELF -- the writer's, the chooser,
+storage_list, feckless_keyboard, and feckless_mail as a box's ELF compiles
+it -- and standalone.c compiled to objects with ESP-IDF 6.1.1's compiler
+and IDF's component flags against feckless-libs 9022's headers: clean.
+Every name those objects import is in feckless_box_libc's
+`boxcalls_names.txt`, its in-app lists, or defined by it -- none missing.
+`test/run.sh`: every test passes. *Not checked:* `idf.py build` (the
+component registry is not reachable here) -- so not the link, the two
+checks themselves, or the v0.12.0 tag, which does not exist yet; a board.

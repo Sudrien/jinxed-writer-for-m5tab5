@@ -33,8 +33,6 @@
 #include "doclog.h"
 #include "spell.h"
 #include "storage.h"
-#include "tab5io.h"
-#include "usbhost.h"
 #include "wifi.h"
 
 static const char *TAG = "sender";
@@ -46,12 +44,6 @@ static const char *TAG = "sender";
  * never the other way round. */
 #define SEND_PRIO       (2)
 #define POLL_MS         (250)
-
-/* u-jinxed-0032: the saved networks live in feckless's shared, app-neutral
- * store now (feckless-libs' u-feckless-0090), reached by passing NULL. This
- * is only the OLD namespace the fleet used ("defeatist"), moved into the
- * shared store once on first boot so nothing typed before is lost. */
-#define NET_NS          "defeatist"
 
 /* The dictionary download (spec 5), through feckless_fetch (feckless
  * 9003): its connections, resume and writer, our radio and our volume.
@@ -191,7 +183,7 @@ static void send_one(const char *subject, const char *body, const mailsend_attac
 {
     const int64_t t0 = esp_timer_get_time();
     const uint32_t ntp_gen = s_ntp_gen;     /* 0049 */
-    const bool configured = mailcfg_load(NULL, &s_cfg);
+    const bool configured = mailcfg_load(MAIL_NS, &s_cfg);
     char dom[MAILCFG_ADDR_MAX + 2];
     mailcfg_domain(s_cfg.to, dom, sizeof dom);
 
@@ -373,19 +365,11 @@ static void send_task(void *arg)
 
 esp_err_t sender_init(void)
 {
-    /* The network's half that belongs to the board's owner: saved
-     * networks, the Ethernet adapter's USB class and configuration
-     * choice, the radio's worker. Before usbhost_start(). */
-    const feckless_net_start_t net = {
-        .exp2                  = tab5io_exp2(),
-        .usb_register_class    = usbhost_register_class,
-        .usb_set_config_select = usbhost_set_config_select,
-        .nvs_ns                = NULL,        /* u-jinxed-0032: the shared, app-neutral store */
-        .migrate_from_ns       = NET_NS,     /* the old "defeatist" list, moved once */
-    };
-    esp_err_t err = feckless_net_start(&net);
-    if (err != ESP_OK) ESP_LOGW(TAG, "network start: %s", esp_err_to_name(err));
-
+    /* 0059: the network's half that belongs to the board's owner -- the
+     * stack, the saved networks, the Ethernet adapter's class -- is the
+     * launcher's (standalone.c's, under this firmware), started before the
+     * writer runs. The hooks below are the app's: feckless_box_libc's
+     * feckless_net_set_hooks() hands them to the launcher. */
     /* The app's policy: the radio only while a send wants it. 0049: and
      * NTP whenever it is up, the reply written to the RTC. */
     static const feckless_net_hooks_t hooks = {

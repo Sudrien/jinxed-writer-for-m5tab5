@@ -281,7 +281,7 @@ static bool email_form(void)
         .dim = COL_DIM, .edge = COL_EDGE, .go = COL_GO, .bad = COL_BAD, .on = COL_GO,
     };
     mailcfg_t c;
-    mailcfg_load(NULL, &c);     /* complete or half-finished, either way */
+    mailcfg_load(MAIL_NS, &c);  /* complete or half-finished, either way */
     mailform_begin(&f, &c);
     mailcfg_wipe(&c);
     input_reset();
@@ -322,7 +322,7 @@ static bool email_form(void)
         if (r == MAILFORM_REDRAW) redraw = true;
         if (r == MAILFORM_CANCEL) break;
         if (r == MAILFORM_SAVE) {
-            if (mailcfg_save(NULL, &f.c) == ESP_OK) { saved = true; break; }
+            if (mailcfg_save(MAIL_NS, &f.c) == ESP_OK) { saved = true; break; }
             ESP_LOGW(TAG, "mailcfg_save failed");
             f.note = "Could not store the account in NVS.";
             redraw = true;
@@ -395,7 +395,7 @@ static struct {
 
 static void load_mail(void)
 {
-    s_p.mail_ok = mailcfg_load(NULL, &s_p.mail);
+    s_p.mail_ok = mailcfg_load(MAIL_NS, &s_p.mail);
     memset(s_p.mail.pass, 0, sizeof(s_p.mail.pass));    /* never needed here */
     s_p.why = NULL;
     if (!s_p.mail_ok) {
@@ -775,7 +775,7 @@ void settings_page(void)
                 } else if (p.forget_y >= 0 &&
                            in_rect(in.x, cy, PAD + bw + PAD / 2, p.forget_y, bw, BTN_H)) {
                     if (was_armed) {
-                        mailcfg_clear(NULL);
+                        mailcfg_clear(MAIL_NS);
                         ESP_LOGI(TAG, "email account forgotten");
                         load_mail();
                     } else {
