@@ -4,3 +4,4 @@
 /m5tab5/sdkconfig.old
 /m5tab5/managed_components/
 /m5tab5/dependencies.lock
+/m5tab5/elf/dependencies.lock

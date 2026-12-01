@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build and run the doclog, spell, hidrpt, md, fname, kbdq, drawq and redraw host tests under ASan/UBSan. Needs a
+# Build and run the doclog, spell, hidrpt, md, fname, kbdq, drawq, redraw and shim host tests under ASan/UBSan. Needs a
 # C compiler. A word list as the first argument (symspell-c99's
 # dictionaries/dictionary.txt) also builds and probes a full dictionary.
 # SPDX-License-Identifier: MIT
@@ -32,8 +32,8 @@ cc -g -O1 -Wall -Wextra -fsanitize=address,undefined \
 cc -g -O1 -Wall -Wextra -fsanitize=address,undefined \
    -I "$here/../main" -o "$t/dqt" "$here/drawq_host_test.c"
 # u-jinxed-0024: the redraw test compiles editor.c over feckless-libs' own
-# gfx.c and its host shim, so it needs a checkout of feckless-libs (the
-# umode branch): FECKLESS=<path>, or one beside this repository.
+# gfx.c and its host shim, so it needs a checkout of feckless-libs (v0.11.0):
+# FECKLESS=<path>, or one beside this repository.
 feckless=${FECKLESS:-$here/../../../feckless-libs-for-m5tab5}
 g=$feckless/components/feckless_graphics_handler
 if [ -f "$g/src/gfx.c" ]; then
@@ -45,8 +45,18 @@ if [ -f "$g/src/gfx.c" ]; then
        -o "$t/rdt" "$here/redraw_host_test.c" "$g/src/gfx.c" "$g/fonts/ark12/ark12.c" \
        "$g/fonts/arabixel/arabixel_tab.c" "$g/fonts/arabixel/arabixel_shape.c" "$here/../main/md.c" -lm
     rdt=yes
+    # 0057: the box's side of the boundary, main/shim.c (u-jinxed-0027,
+    # boxed/test/run.sh until then), against stand-ins for Jinxed's own calls.
+    c=$feckless/components
+    cc -std=gnu11 -g -O1 -D_GNU_SOURCE -Wall -Wextra -Werror -fsanitize=address,undefined \
+       -I "$here/redraw_fake" -I "$g/test" -I "$g/test/fake" -I "$g/include" \
+       -I "$g/fonts/ark12" -I "$g/fonts/arabixel" -I "$c/feckless_abi/include" \
+       -I "$c/feckless_abi_nvs/include" -I "$c/feckless_abi_storage/include" \
+       -I "$c/feckless_box_libc/include" -I "$c/feckless_nvs_handler/include" \
+       -I "$here/../main" -o "$t/sht" "$here/shim_host_test.c"
+    sht=yes
 else
-    echo "redraw: skipped -- no feckless-libs at $feckless (FECKLESS=<path>)"
+    echo "redraw, shim: skipped -- no feckless-libs at $feckless (FECKLESS=<path>)"
 fi
 list=${1:+$(cd "$(dirname "$1")" && pwd)/$(basename "$1")}
 (cd "$t" && ./dlt 2>/dev/null)
@@ -56,5 +66,6 @@ list=${1:+$(cd "$(dirname "$1")" && pwd)/$(basename "$1")}
 (cd "$t" && ./kqt && ./kqt old)
 (cd "$t" && ./dqt)
 [ -n "$rdt" ] && (cd "$t" && ./rdt)
+[ -n "$sht" ] && (cd "$t" && ./sht)
 (cd "$t" && rm -rf sd && ./slt $list 2>/dev/null)
 rm -rf "$t"

@@ -1686,3 +1686,65 @@ with nothing lost. `NET_NS` is kept only as that one-time source.
 *Checked:* the struct passes NULL + the old namespace; feckless does the
 move (its host test, 10088 checks, covers the store). *Not checked:* an
 ESP-IDF build; the migration on a board.
+
+## 0057 -- boxed/ is the build
+
+*Main's number: the branch has merged, and this ends its numbering.*
+
+`boxed/` was a project of its own beside `m5tab5/`, and the writer's
+releases came from `m5tab5/`, which never boxed anything. The merge
+carried both over unchanged, and the boxed side then fell out of the tree
+altogether in c843408 (a commit for the lock that took the folder with
+it). Now the box is the writer: `m5tab5/` builds the editor's ELF and the
+.bin that runs it in a box, and nothing else.
+
+What moved where, from c843408's parent:
+
+- `boxed/CMakeLists.txt` -> `m5tab5/CMakeLists.txt`. Its partition-table
+  and sdkconfig workarounds go: this is the project those paths are
+  relative to.
+- `boxed/main/CMakeLists.txt` -> `m5tab5/main/CMakeLists.txt`, the
+  sources named in `main/` itself. `boxed/main/shim.c` -> `main/shim.c`.
+- `boxed/main/host.c` is `main/main.c`: host.c's box -- the embedded ELF,
+  the box's size, `k_host`, `run_editor()` and the stopped screen --
+  added to main.c as it stands, so main.c keeps everything that came
+  after host.c was copied from it. That is u-jinxed-0030's dark-wake
+  check (`power_wake_due()`), which host.c never had, and main.c's
+  comments, which host.c had cut down to "as main.c's". `editor_init()`
+  and `editor_run()` are the ELF's now (`shim.c`'s `app_main`).
+- `boxed/elf/` -> `m5tab5/elf/`, reading `../sdkconfig.defaults` alone.
+- `boxed/sdkconfig.defaults`' lines -> the end of `m5tab5/sdkconfig.defaults`:
+  region protection and memory protection off, the ELF loaded into PSRAM,
+  FatFs as the storage section requires both sides to have it, the two
+  measurements left off. **`rm sdkconfig` before the next build**, and
+  flash the bootloader with the app (`idf.py flash` does): region
+  protection is the bootloader's.
+- `boxed/jinxed_boxed_bindeps/` -> `m5tab5/jinxed_bindeps/`, and
+  `boxed/elf/jinxed_boxed_elfdeps/` -> `m5tab5/elf/jinxed_elfdeps/`, each
+  renamed after its directory (u-jinxed-0008).
+- `boxed/test/shim_host_test.c` -> `m5tab5/test/`, run by `test/run.sh`
+  beside the redraw test, both when feckless-libs is there.
+- `boxed/main/idf_component.yml` is `main/idf_component.yml`, and every
+  feckless pin in the three manifests goes from the `umode` branch to
+  v0.11.0, the tag the branch was released as. A manifest change: the
+  first build resolves the lock afresh, and the ELF's
+  (`elf/dependencies.lock`, now ignored like the .bin's) separately.
+- `boxed/README.md`'s build and differences are the README's.
+- And, from Defeatist's u-defeatist-0026 and 0027, the two lines that
+  keep CMake 4.5 from warning at every configure about ExternalProject's
+  install prefix: `CMAKE_POLICY_DEFAULT_CMP0225` in both projects, and
+  `CMAKE_INSTALL_PREFIX` given to the ELF's.
+
+The writer's first line in the log is `=== Jinxed Writer ===` again, not
+`(boxed)`: there is no other.
+
+*Checked:* every `main/*.c` and `components/jinxed_box/src/*.c`, the
+.bin's and the ELF's alike, compiled to an object with ESP-IDF 6.1.1's
+riscv32-esp-elf-gcc and the flags IDF gives a component (-O2, -Wall
+-Werror -Wextra), against IDF's own headers, a configured sdkconfig.h
+from `sdkconfig.defaults`, and feckless-libs v0.11.0's headers: clean
+(`libversions.h`, which the build generates, stood in for).
+`test/run.sh` with feckless-libs v0.11.0: every test passes, the shim's
+17 checks among them. *Not checked:* `idf.py build` -- the Espressif
+component registry, which the manifests need, is not reachable from the
+session -- so not the link, the ELF's two checks, or the embed; a board.

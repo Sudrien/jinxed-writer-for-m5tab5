@@ -71,20 +71,11 @@ Before choosing a number, look at the last one used -- the list at the
 end of this file -- and take the next. Every patch adds its own line to
 that list, in the same patch.
 
-**The `umode` branch has a numbering of its own: `u-jinxed-NNNN`.**
-Its patches are named `u-jinxed-0001-<subject>.patch`, `u-jinxed-0002-...`,
-and apply to the `umode` branch, not to main. They are numbered from
-`--start-number 1` and renamed with the prefix; the subject has neither.
-Each adds its line to "u-jinxed numbers used" at the end of this file,
-not to the main list, and its section to `UMODE.md`, so they cannot
-clash with a patch that lands on main meanwhile. Look at the last
-`u-jinxed` line for the next number. feckless-libs, Avoidant, Defeatist
-and Lothesome have the same arrangement (`u-feckless-NNNN` and so on).
-When the branch merges, its entries move into the series of the release
-it goes into.
-The branch pins feckless-libs' own `umode` branch by name, not a tag
-(u-jinxed-0002): the one exception to "pin by tag" below, and main's
-manifest keeps its tag.
+**The `umode` branch had a numbering of its own: `u-jinxed-NNNN`.**
+It merged into main, and 0057 folded its `boxed/` project into the one
+build, so new patches take main's numbers. The u-jinxed patches stay as
+they are (history is history): their sections are in `UMODE.md` and their
+lines under "u-jinxed numbers used" at the end of this file.
 
 Within a patch, change the lines that must change and no others. No
 reflowing, no drive-by renames, no reorganising code being passed
@@ -101,6 +92,17 @@ check the result: the Espressif registry is not reachable from the
 session. A patch that touches a manifest says so in its commit message.
 Pin what is named: the feckless components by tag, nothing as `"*"` or
 `^`.
+
+**The editor runs in a feckless box (0057).** `m5tab5/` builds the
+editor's ELF (`elf/`, an ExternalProject of main's .bin build, from the
+same `main/` with `JINXED_BOXED_ELF` set) and the .bin that embeds and
+boxes it. Which file goes where is in `main/CMakeLists.txt`: a source
+added to `main/` is added to the ELF's list, the .bin's, or both. What
+only one side links is in that side's own manifest -- `jinxed_bindeps/`
+for the .bin, `elf/jinxed_elfdeps/` for the ELF -- because both builds read
+`main/idf_component.yml`. A call from the box to the host is an own call
+(`components/jinxed_box/jinxed_calls.txt`, `shim.c`), not a link: the ELF's
+two checks fail the build on any import nothing answers.
 
 **Any change to `sdkconfig.defaults` needs `rm sdkconfig` before the next
 build**, because the defaults only fill in keys an existing sdkconfig
@@ -275,6 +277,7 @@ worked. A tag move keeps that line.
 - 0054 Sleep: Defeatist's dim, fade, power-off steps and low-battery off, set on the settings page
 - 0055 Sleep: the key that wakes a dark screen is typed, not swallowed
 - 0056 Docs: the README and spec checked against the code after 0049-0055
+- 0057 Box: boxed/ is the build -- the editor in a box, its ELF embedded in the .bin; feckless-libs v0.11.0
 
 ## u-jinxed numbers used
 
@@ -309,3 +312,4 @@ worked. A tag move keeps that line.
 - u-jinxed-0029 boxed: the measurements off (after the board run)
 - u-jinxed-0030 Power: a press after a missed alarm is a normal boot, not a dark wake (main's code)
 - u-jinxed-0031 boxlog goes: the measurement project, its results kept in UMODE.md
+- u-jinxed-0032 Network: the saved networks in feckless's app-neutral store, moved once from "defeatist"

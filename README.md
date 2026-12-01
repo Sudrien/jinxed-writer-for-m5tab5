@@ -2,7 +2,9 @@
 
 A writerdeck for the M5Stack Tab5: a USB keyboard, a dim screen, every
 word kept on the SD card, and nothing else. Standalone ESP-IDF 6.1
-firmware on the feckless-libs-for-m5tab5 components.
+firmware on the feckless-libs-for-m5tab5 components, with the editor --
+everything that holds the text or parses the card -- in a feckless box of
+its own (`UMODE.md`).
 
 Not ready for human consumption yet. `writerdeck_spec.md` is the design;
 `CLAUDE.md` is how patches are made.
@@ -75,8 +77,24 @@ whenever there is a network). The spec describes each.
 ## Building
 
 From `m5tab5/`: `idf.py build flash`. After a change to
-`sdkconfig.defaults`, `rm sdkconfig` first. Host tests for the log and the
-spelling check: `./test/run.sh`.
+`sdkconfig.defaults`, `rm sdkconfig` first. Host tests for the log, the
+spelling check, the editor's redraw and the box's shim: `./test/run.sh`
+(the last two with `FECKLESS=<feckless-libs checkout>`).
+
+One build makes two things: the editor's ELF (`m5tab5/elf/`, from the
+writer's `main/` less the board), and the .bin that brings the board up
+and runs that ELF in a box on core 1 (`main/main.c`). The .bin embeds the
+ELF; flashing the .bin is all there is. The ELF calls Jinxed's own .bin
+for the keyboard, the sender, power and settings
+(`components/jinxed_box/jinxed_calls.txt`), so it runs only from Jinxed's
+.bin, not from another launcher.
+
+What the box changes, against the writer before it: the settings page
+reopens at its top after Send notes; an editor that stops (a fault, or
+`app_main` returning) leaves a line on the screen and the reason in the
+serial log, and the board waits there, the text on the card as the last
+append left it; every keystroke's file writes are host calls, about 5 %
+dearer than before (UMODE.md, u-jinxed-0009 and 0010).
 
 ## Credit
 
