@@ -1825,3 +1825,17 @@ before the next build.
 *Checked:* each option against feckless-libs v0.12.0's
 `feckless_abi*/CMakeLists.txt` checks. *Not checked:* the configure past
 them (the registry is not reachable here).
+
+## 0061 -- the link order of the ELF's components
+
+The build of 0060 linked the ELF and its check refused it: `kbd_draw`,
+`kbd_edit` and `kbd_hit` were imports outside the ABI. They are
+feckless_keyboard's, which `ELF_COMPONENTS` named -- before feckless_mail.
+A static link reads each archive once, left to right, and only
+feckless_mail's `mailform.o` calls those three, so by the time anything
+wanted them the keyboard's archive had been passed. `elf/CMakeLists.txt`
+names feckless_mail first. Defeatist links the keyboard alone and never met
+this.
+
+*Checked:* `mailform.c` is the only caller of the three in the ELF's
+sources. *Not checked:* the build.

@@ -52,10 +52,13 @@ idf_build_set_property(DEPENDENCIES_LOCK "${_m5}/dependencies.lock")
 
 project(jinxed_writer)
 
-# Plain code linked into the ELF: the on-screen keyboard the mail form
-# uses, and the mail account and form (in a box's ELF, feckless_mail's
-# mailsend() is the launcher's, feckless 9021).
-set(ELF_COMPONENTS feckless_keyboard feckless_mail)
+# Plain code linked into the ELF: the mail account and form (in a box's
+# ELF, feckless_mail's mailsend() is the launcher's, feckless 9021), and
+# the on-screen keyboard the form draws. In that order (0061): the link
+# reads each archive once, left to right, and only mailform.o calls the
+# keyboard's kbd_draw, kbd_edit and kbd_hit, so the keyboard named first
+# was passed over before anything wanted it.
+set(ELF_COMPONENTS feckless_mail feckless_keyboard)
 feckless_abi_box_elf(jinxed_writer)
 
 # The settings page's Libraries (0002): the ELF's own build, its lock and
