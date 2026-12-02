@@ -4,3 +4,6 @@
 /m5tab5/sdkconfig.old
 /m5tab5/managed_components/
 /m5tab5/dependencies.lock
+# 0062: the ELF's build (elf/, run from main's) keeps its own copy of
+# the managed components there, as Defeatist's does.
+/m5tab5/elf/managed_components/
