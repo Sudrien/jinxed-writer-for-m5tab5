@@ -1807,3 +1807,21 @@ Every name those objects import is in feckless_box_libc's
 `test/run.sh`: every test passes. *Not checked:* `idf.py build` (the
 component registry is not reachable here) -- so not the link, the two
 checks themselves, or the v0.12.0 tag, which does not exist yet; a board.
+
+## 0060 -- the network section's options
+
+The first `idf.py build` of 0059 stopped at configure: the writer's ELF
+calls through feckless_abi_network now, whose structs are IDF's, so the
+section holds both sides to the options that lay them out, and two were
+IDF's defaults here. `sdkconfig.defaults` gains
+`CONFIG_HTTPD_WS_SUPPORT=y` and `CONFIG_ESP_HTTP_CLIENT_SAVE_RESPONSE_HEADERS=y`
+(the error), and what the configure warned of:
+`CONFIG_ESP_HTTPS_SERVER_ENABLE=y` (the launcher's half of the section
+calls `httpd_ssl_start()`), `CONFIG_LWIP_MAX_SOCKETS=16`, and
+`CONFIG_UAC_FREQ_NUM_MAX=8`. The section's other checks are IDF 6.1's
+defaults, which `sdkconfig.defaults` leaves alone. **`rm sdkconfig`**
+before the next build.
+
+*Checked:* each option against feckless-libs v0.12.0's
+`feckless_abi*/CMakeLists.txt` checks. *Not checked:* the configure past
+them (the registry is not reachable here).

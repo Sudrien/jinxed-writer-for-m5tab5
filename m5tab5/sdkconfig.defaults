@@ -69,6 +69,22 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
 # off here (sender.c's hooks), but wifi.c is compiled whatever.
 CONFIG_LWIP_SNTP_MAX_SERVERS=3
 
+# 0060: what feckless_abi_network fails the configure without, now that
+# the writer's ELF calls through the network section (0059): the section's
+# types are IDF's, laid out by these options, so both sides need the same.
+# The WebSocket and the saved response headers are the two IDF leaves off.
+CONFIG_HTTPD_WS_SUPPORT=y
+CONFIG_ESP_HTTP_CLIENT_SAVE_RESPONSE_HEADERS=y
+# And what it warns of: the launcher's half of the section starts an HTTPS
+# server for an app that asks (httpd_ssl_start), and an app's server and
+# client share lwIP's sockets, 16 or more recommended (IDF's default 10).
+CONFIG_ESP_HTTPS_SERVER_ENABLE=y
+CONFIG_LWIP_MAX_SOCKETS=16
+# feckless_abi's warning: usb_host_uac keeps only the first
+# UAC_FREQ_NUM_MAX rates a device lists. The writer opens no audio, but
+# the box's answers are built with feckless_drivers' uac.c all the same.
+CONFIG_UAC_FREQ_NUM_MAX=8
+
 # 0057: what the box needs (u-jinxed-0018; boxed/sdkconfig.defaults until
 # then). The editor runs in a feckless box from here on.
 # feckless_umode stops the configure without it: the bootloader's PMP

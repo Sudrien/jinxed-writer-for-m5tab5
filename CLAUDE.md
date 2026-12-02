@@ -281,6 +281,7 @@ worked. A tag move keeps that line.
 - 0057 Box: boxed/ is the build -- the editor in a box, its ELF embedded in the .bin; feckless-libs v0.11.0
 - 0058 CI: a tag builds and releases the standalone and app .bins (not the editor's ELF, which only Jinxed's .bin can run)
 - 0059 Box: the whole writer is one boxed ELF any launcher runs; standalone.c the launcher; keyboard, mail, alarm from feckless's box (v0.12.0)
+- 0060 Config: the network section's options (WebSocket, saved response headers, HTTPS server, 16 sockets), UAC rates
 
 ## u-jinxed numbers used
 
