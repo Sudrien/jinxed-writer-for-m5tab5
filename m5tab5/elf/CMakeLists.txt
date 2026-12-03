@@ -58,7 +58,8 @@ project(jinxed_writer)
 # reads each archive once, left to right, and only mailform.o calls the
 # keyboard's kbd_draw, kbd_edit and kbd_hit, so the keyboard named first
 # was passed over before anything wanted it.
-set(ELF_COMPONENTS feckless_mail feckless_keyboard)
+set(ELF_COMPONENTS feckless_mail feckless_keyboard
+    feckless_launcher)   # 0063: the settings' way back (feckless 9023)
 feckless_abi_box_elf(jinxed_writer)
 
 # The settings page's Libraries (0002): the ELF's own build, its lock and

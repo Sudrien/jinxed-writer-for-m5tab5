@@ -284,6 +284,7 @@ worked. A tag move keeps that line.
 - 0060 Config: the network section's options (WebSocket, saved response headers, HTTPS server, 16 sockets), UAC rates
 - 0061 Box: feckless_mail linked before feckless_keyboard, whose kbd_draw/edit/hit only the mail form calls
 - 0062 Git: elf/managed_components/ ignored
+- 0063 Settings: To launcher in the header where a launcher is above (feckless 9023); v0.13.0
 
 ## u-jinxed numbers used
 

@@ -29,6 +29,7 @@
 #include "mailcfg.h"
 #include "mailform.h"
 #include "doclog.h"
+#include "feckless_launcher.h"   /* 0063 */
 #include "files.h"
 #include "nvs_handler.h"
 #include "power.h"
@@ -157,6 +158,16 @@ static void header(const char *title)
 static bool back_hit(int x, int y)
 {
     return y < HEAD_H && x >= back_x() - PAD / 2;
+}
+
+/* 0063: the settings' own header has "To launcher" left of Back, where a
+ * launcher is above (feckless_launcher_present(): the box's answer from
+ * the launcher's partition table, feckless 9023). */
+#define EXIT_W  (240)
+static int exit_x(void) { return back_x() - PAD / 2 - EXIT_W; }
+static bool exit_hit(int x, int y)
+{
+    return y < HEAD_H && x >= exit_x() - PAD / 4 && x < back_x() - PAD / 2 && feckless_launcher_present();
 }
 
 /* ---- attribution (0035) ------------------------------------------------ */
@@ -644,6 +655,7 @@ static void draw_page(int scroll, const page_t *p)
     layout(true, scroll);
     /* The header last, over anything scrolled up under it. */
     header("Settings");
+    if (feckless_launcher_present()) button(exit_x(), BACK_Y, EXIT_W, BTN_H, "To launcher", COL_BTN);   /* 0063 */
     /* A thin bar at the right edge: where in the page this is. */
     const int ms = max_scroll(p);
     if (ms > 0) {
@@ -722,6 +734,13 @@ void settings_page(void)
             want = scroll - in.dy;
         } else if (in.kind == IN_TAP) {
             if (back_hit(in.x, in.y)) goto out;
+            if (exit_hit(in.x, in.y)) {
+                /* 0063: every keystroke is on the card already (doclog's
+                 * appends), so nothing to save: back to the launcher, and
+                 * the writer ends here */
+                ESP_LOGI(TAG, "exit to the launcher");
+                feckless_launcher_exit();
+            }
             const bool was_armed = s_p.forget_armed;
             s_p.forget_armed = false;
             if (in.y >= HEAD_H) {

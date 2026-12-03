@@ -1839,3 +1839,21 @@ this.
 
 *Checked:* `mailform.c` is the only caller of the three in the ELF's
 sources. *Not checked:* the build.
+
+## 0063 -- the way back to the launcher
+
+The settings' header has **To launcher** left of Back, drawn and taken
+only where `feckless_launcher_present()` says a launcher is above; a tap
+calls `feckless_launcher_exit()`. Both are the box's (feckless-libs 9023):
+present is the launcher's answer from its own partition table -- true
+under Avoidant, false for this firmware's .bin flashed alone, true for it
+installed in a launcher's slot -- and exit ends the writer asking for the
+launcher. Nothing is saved first: every keystroke is on the card already.
+Avoidant's menu comes back of itself; `standalone.c` reads the wish, as it
+does the power off, and calls its own `feckless_launcher_exit()`.
+`feckless_launcher` joins the manifest, the ELF's components and both
+builds; every feckless pin moves to v0.13.0, the first with 9023.
+
+*Checked:* settings.c and standalone.c compiled with ESP-IDF 6.1.1's
+compiler and component flags against feckless-libs 9023's headers. *Not
+checked:* `idf.py build` (v0.13.0 is not tagged yet); a board.

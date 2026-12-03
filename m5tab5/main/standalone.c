@@ -39,6 +39,7 @@
 #include "freertos/task.h"
 
 #include "feckless_box_calls.h"
+#include "feckless_launcher.h"      /* 0063 */
 #include "feckless_net.h"
 #include "feckless_umode_idf.h"
 #include "feckless_umode_load.h"
@@ -209,11 +210,12 @@ void app_main(void)
     }
     feckless_umode_unload(app);
     /* What the writer said its end meant, taken once, before the box's
-     * state goes: power.c asks for a power off; the writer ends no other
-     * way on purpose. */
+     * state goes: power.c asks for a power off, and (0063) the settings'
+     * "To launcher" for the launcher whose slot this firmware is in. */
     const feckless_box_wish_t wish = feckless_box_calls_wish();
     feckless_box_calls_end();
     if (wish == FECKLESS_BOX_WISH_POWER_OFF) power_off();
+    if (wish == FECKLESS_BOX_WISH_LAUNCHER) feckless_launcher_exit();   /* no return where there is one */
     /* A fault, or an end it did not mean: the text is on the card as the
      * last append left it, and the writer starts again. A fault at start
      * would loop, three seconds a turn, the reason in the log each time. */

@@ -35,6 +35,7 @@ if(_jx_elf)
                  esp_timer esp_hw_support esp_app_format heap
                  lwip                    # for elf_loader's esp_elf_symbol.c (u-jinxed-0006)
                  feckless_box_libc       # linked into the ELF
+                 feckless_launcher       # 0063: the settings' way back; linked into the ELF
     )
     return()
 endif()
@@ -48,6 +49,7 @@ idf_component_register(
                   feckless_nvs_handler feckless_libversions
                   feckless_network_handler feckless_chooser feckless_keyboard
                   feckless_abi feckless_box_libc
+                  feckless_launcher       # 0063: the way back, when the writer asks
                   usb esp_hw_support esp_timer esp_app_format heap freertos lwip
 )
 
