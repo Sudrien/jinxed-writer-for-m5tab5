@@ -1,0 +1,280 @@
+dependencies:
+  espressif/cmake_utilities:
+    component_hash: 351350613ceafba240b761b4ea991e0f231ac7a9f59a9ee901f751bddc0bb18f
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.1'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.5.3
+  espressif/elf_loader:
+    component_hash: fdd946751b18002ea8dffc1768ce835b78c5a8f36476e9cbbc59e527ff038be1
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: 0.*
+    - name: idf
+      require: private
+      version: '>=4.4.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32
+    - esp32s2
+    - esp32s3
+    - esp32s31
+    - esp32c5
+    - esp32c6
+    - esp32c61
+    - esp32p4
+    version: 2.1.0
+  espressif/esp_lcd_st7121:
+    component_hash: 1d78b38f00dd25ff390c446c8d1b8e87cf7b7d95065d32f92cf5ad193ae70f58
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: 0.*
+    - name: idf
+      require: private
+      version: '>=5.4'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32p4
+    version: 1.0.1
+  espressif/esp_lcd_touch:
+    component_hash: 3f85a7d95af876f1a6ecca8eb90a81614890d0f03a038390804e5a77e2caf862
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.4.2'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.2.1
+  espressif/esp_lcd_touch_gt911:
+    component_hash: 9cfaca794ce4a3f822357550ec64482659b3d5d455a806158804dc58903b79ab
+    dependencies:
+    - name: espressif/esp_lcd_touch
+      registry_url: https://components.espressif.com
+      require: public
+      version: ^1.2.0
+    - name: idf
+      require: private
+      version: '>=5.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.2.2
+  espressif/esp_lcd_touch_st7123:
+    component_hash: c43fd76fb12b4dd1bf30d60e99e4ec150b16e17cafc942a58e6274d4b68e71fe
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: 0.*
+    - name: espressif/esp_lcd_touch
+      registry_url: https://components.espressif.com
+      require: public
+      version: ^1
+    - name: idf
+      require: private
+      version: '>=4.4.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.0.2
+  espressif/usb:
+    component_hash: 5bcbf1bde509faef0750bbae5595b38e91cbbbd9aa0e3d308be64f9279b78aa0
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.5.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32s31
+    - esp32p4
+    - esp32h4
+    - linux
+    version: 1.6.1
+  fatfs:
+    component_hash: f08ba5f9357019d21a331e6bf84fc1e99402449e761f06f7dedf71352fc345d6
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/fatfs
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_abi:
+    component_hash: 57a79da3ae2c7c622ca1fdd8ef7537b52faecd581fcdc6007b20be3210eeda48
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    - name: espressif/elf_loader
+      version: 2.*
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_abi
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_abi_nvs:
+    component_hash: 29065916a184730d26c5ea17cc4dda175066b4489b00f7a4b22e27c2c1f302a5
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_abi_nvs
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_abi_storage:
+    component_hash: 9f3bce0c4b45a4688c936a34ce1648fd65c586bd623c4a133bc1fd258971ab2c
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_abi_storage
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_box_libc:
+    component_hash: ec73e646cd25f5e90b1fe3e60594a1c746f32809e28907b292e8f82f321abf78
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_box_libc
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_chooser:
+    component_hash: 6c3821d615f6e2d070a3da48fbdb453e5e7e4b540e160607966978fe7527a5bc
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_chooser
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_drivers:
+    component_hash: 409360f89ebc2c72950f89c7c6a257bc66d31498abbf8231d5c961fa1c8841cb
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    - name: espressif/esp_lcd_touch_st7123
+      version: '*'
+    - name: espressif/esp_lcd_touch_gt911
+      version: '*'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_drivers
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_graphics_handler:
+    component_hash: 1a0ddc4053493494ea4a950a3b8d1c89532ab94aec69622ae6c69009f64988bc
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    - name: espressif/esp_lcd_st7121
+      version: ^1.0.0
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_graphics_handler
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_nvs_handler:
+    component_hash: 509f4466176469c8103e8475e76da9c9560c52799b098caeac39609f1b7e63d5
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_nvs_handler
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_storage_handler:
+    component_hash: 36b07e5132f1261e13e519e7631d4032dbe2791d5f294bc5d265baf6331f6020
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_storage_handler
+      type: git
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  idf:
+    source:
+      type: idf
+    version: 6.1.0
+  usb_host_msc:
+    component_hash: 07694c25bfa221aa93b4a83e57b6c5aa2b297796b30be0e9b60317f06b0cacc9
+    dependencies:
+    - name: idf
+      version: '>=6.1'
+    - name: espressif/usb
+      public: true
+      version: ^1.0.0
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/usb_host_msc
+      type: git
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32p4
+    - esp32h4
+    - esp32s31
+    - linux
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  usb_host_uac:
+    component_hash: b7574002fa566a8c198d416f419e74ac2d6b71f3b9c94c851057afedc4d996a2
+    dependencies:
+    - name: idf
+      version: '>=6.1'
+    - name: espressif/cmake_utilities
+      version: 0.5.*
+    - name: espressif/usb
+      public: true
+      version: ^1.0.0
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/usb_host_uac
+      type: git
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32s31
+    - esp32p4
+    - esp32h4
+    - linux
+    version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+direct_dependencies:
+- fatfs
+- feckless_abi
+- feckless_abi_nvs
+- feckless_abi_storage
+- feckless_box_libc
+- feckless_chooser
+- feckless_drivers
+- feckless_graphics_handler
+- feckless_nvs_handler
+- feckless_storage_handler
+- idf
+- usb_host_msc
+- usb_host_uac
+manifest_hash: 9b7386f2e1440a79a87876b2340786cfe418b476a8b1ebfdcac2ab2cf6dc4fa7
+target: esp32p4
+version: 3.0.0
