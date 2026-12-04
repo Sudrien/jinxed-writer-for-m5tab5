@@ -320,3 +320,4 @@ worked. A tag move keeps that line.
 - u-jinxed-0030 Power: a press after a missed alarm is a normal boot, not a dark wake (main's code)
 - u-jinxed-0031 boxlog goes: the measurement project, its results kept in UMODE.md
 - u-jinxed-0032 Network: the saved networks in feckless's app-neutral store, moved once from "defeatist"
+- u-jinxed-0033 feckless-libs followed at main (its 9029: v0.13.x is gone)

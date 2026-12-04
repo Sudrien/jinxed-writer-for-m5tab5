@@ -14,95 +14,95 @@ dependencies:
   feckless_abi:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi
-    version: "v0.13.x"
+    version: "main"
   # the board: the ELF's headers, the .bin's drivers (kbd.h among them, 9019)
   feckless_drivers:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_drivers
-    version: "v0.13.x"
+    version: "main"
   feckless_graphics_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_graphics_handler
-    version: "v0.13.x"
+    version: "main"
   # required by name by feckless_drivers
   usb_host_uac:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_uac
-    version: "v0.13.x"
+    version: "main"
   feckless_storage_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_storage_handler
-    version: "v0.13.x"
+    version: "main"
   # required by name by feckless_storage_handler
   usb_host_msc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_msc
-    version: "v0.13.x"
+    version: "main"
   # feckless's FatFs, which feckless_abi_storage holds both sides to
   fatfs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/fatfs
-    version: "v0.13.x"
+    version: "main"
   feckless_nvs_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_nvs_handler
-    version: "v0.13.x"
+    version: "main"
   # compiled into the ELF's main (main/CMakeLists.txt)
   feckless_chooser:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_chooser
-    version: "v0.13.x"
+    version: "main"
   # linked into the ELF (ELF_COMPONENTS)
   feckless_keyboard:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_keyboard
-    version: "v0.13.x"
+    version: "main"
   # linked into the ELF; mailsend() is the launcher's there (9021)
   feckless_mail:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_mail
-    version: "v0.13.x"
+    version: "main"
   feckless_libversions:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_libversions
-    version: "v0.13.x"
+    version: "main"
   # the .bin's stack; the ELF's headers
   feckless_network_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_network_handler
-    version: "v0.13.x"
+    version: "main"
   # the .bin's: the box
   feckless_umode:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_umode
-    version: "v0.13.x"
+    version: "main"
   # the .bin's: what the box answers
   feckless_box_calls:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_calls
-    version: "v0.13.x"
+    version: "main"
   # the ELF's libc; empty in the .bin's build (u-feckless-0063)
   feckless_box_libc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_libc
-    version: "v0.13.x"
+    version: "main"
   # the ELF's sections
   feckless_abi_storage:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi_storage
-    version: "v0.13.x"
+    version: "main"
   feckless_abi_nvs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi_nvs
-    version: "v0.13.x"
+    version: "main"
   feckless_abi_network:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi_network
-    version: "v0.13.x"
+    version: "main"
   # 0063: the way back to a launcher (feckless 9023); linked into the ELF
   feckless_launcher:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_launcher
-    version: "v0.13.x"
+    version: "main"
   # Wi-Fi through the C6 for sends. Below 3.1.0, as before (0016).
   espressif/esp_hosted: ">=3.0.7,<3.1.0"
