@@ -3,7 +3,6 @@
 /m5tab5/sdkconfig
 /m5tab5/sdkconfig.old
 /m5tab5/managed_components/
-/m5tab5/dependencies.lock
 # u-jinxed-0034: elf/CMakeLists.txt points the ELF's build at the lock
 # above (DEPENDENCIES_LOCK), so one under elf/ is a stray from before
 # that line -- 32f2ab4 committed one, at feckless v0.11.0's a7d8852.
