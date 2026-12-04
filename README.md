@@ -45,7 +45,9 @@ Not ready for human consumption yet. `writerdeck_spec.md` is the design;
 - **Settings** (the gear, Ctrl+, or Command+,): the email account, a test email,
   the name your edits are credited to, which way up the screen is, the colours, the text size (also Ctrl+=
   and Ctrl+-, or Command, while writing), all kept across power-offs; and the library
-  versions and licences.
+  versions and licences. Under a launcher with a box (Avoidant's), the
+  page's header has **To launcher** beside Back: the text is on the card
+  already, so it goes straight back.
 - **Battery** in the status line, before the word count: `BATT N%`,
   `CHRG N%`, `CHARGED`, or `NO BATT` on USB-C with no pack (0053).
   The charger is set up as M5's own firmware does it (feckless-libs
@@ -90,9 +92,13 @@ One build makes two things: the writer's ELF (`m5tab5/elf/`, from
 launcher -- NVS, the card, the USB port, the network stack -- and runs that
 ELF in a box on core 1. The .bin embeds the ELF; flashing the .bin is all
 there is. The same ELF is `build/jinxed_writer.app.elf`, for Avoidant or
-any other launcher with a box: it needs feckless-libs v0.12.0's box (the
-keyboard, mail and the wake alarm) and, to send mail, a launcher that
-links `feckless_mail`. Under another launcher a scheduled send's wake
+any other launcher with a box: it needs feckless-libs' box as of v0.13.0
+(the keyboard, mail, the wake alarm and the way back to the launcher)
+and, to send mail, a launcher that links `feckless_mail`.
+
+Every feckless-libs component follows that repository's `main` branch
+(`main/idf_component.yml`); `m5tab5/dependencies.lock`, which both builds
+share, is committed and holds the commit a build used. Under another launcher a scheduled send's wake
 boots that launcher, not the writer.
 
 What the box changes, against the writer before it: an editor that stops
