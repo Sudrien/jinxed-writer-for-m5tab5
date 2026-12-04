@@ -4,6 +4,10 @@
 /m5tab5/sdkconfig.old
 /m5tab5/managed_components/
 /m5tab5/dependencies.lock
+# u-jinxed-0034: elf/CMakeLists.txt points the ELF's build at the lock
+# above (DEPENDENCIES_LOCK), so one under elf/ is a stray from before
+# that line -- 32f2ab4 committed one, at feckless v0.11.0's a7d8852.
+/m5tab5/elf/dependencies.lock
 # 0062: the ELF's build (elf/, run from main's) keeps its own copy of
 # the managed components there, as Defeatist's does.
 /m5tab5/elf/managed_components/

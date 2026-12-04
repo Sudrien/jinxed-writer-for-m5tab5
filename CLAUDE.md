@@ -321,3 +321,4 @@ worked. A tag move keeps that line.
 - u-jinxed-0031 boxlog goes: the measurement project, its results kept in UMODE.md
 - u-jinxed-0032 Network: the saved networks in feckless's app-neutral store, moved once from "defeatist"
 - u-jinxed-0033 feckless-libs followed at main (its 9029: v0.13.x is gone)
+- u-jinxed-0034 The stray ELF lock goes, and is ignored (the ELF build uses the .bin's)
